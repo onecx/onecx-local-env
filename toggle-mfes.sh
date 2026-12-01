@@ -34,7 +34,7 @@ NO_PATH_STRIPPING=false
 LINE_PREFIX="   * "
 
 # Known products
-onecx_products="announcement|bookmark|chat|data|document|iam|help|notification|parameter|permission|product-store|tenant|theme|search-config|shell|user-profile|welcome|workspace"
+onecx_products="announcement|bookmark|chat|data|document|iam|help|notification|parameter|permission|product-store|search-config|shell|tenant|theme|user-profile|welcome|workspace"
 extra_products="bookstore"
 all_products="$onecx_products|$extra_products"
 

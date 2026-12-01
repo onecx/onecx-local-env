@@ -11,5 +11,5 @@ include:
   - ./versions/v2/compose.yaml
 
 # HINT:
-#   Docker merges this file with the compose.override.yaml file if it exists
-#   in the same directory.
+#   Docker merges this file with the compose.override.yaml file
+#   if it exists in the same directory.
