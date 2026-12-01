@@ -118,7 +118,7 @@ image::issues/incomplete-onecx-start.png[]
 
 
 === Missing Menu in Browser
-The problem occurs sometimes after succesful starting the services
+The problem occurs sometimes after successful starting the services
 
 .Message: Missing Menu in Browser
 image::issues/missing-menu-on-start.png[]
@@ -129,7 +129,7 @@ image::issues/missing-menu-on-start.png[]
 
 
 === Bad gateway in Browser
-The problem occurs sometimes after succesful starting the services
+The problem occurs sometimes after successful starting the services
 
 .Message: Bad gateway in Browser
 image::issues/bad-gateway-on-mfe-start.png[]

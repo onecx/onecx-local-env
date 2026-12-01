@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Import OneCX data from files below ./onecx-data
+# Import initial data from files below ./onecx-data
 #
 # $1 => tenant
 # $2 => verbose      (true|false)
@@ -14,19 +14,12 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
-export RED GREEN CYAN YELLOW NC
+# shellcheck source=../../constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../constants.sh"
 
 #################################################################
 # defaults
-readonly OLE_EDITION="v2"
-readonly OLE_LINE_PREFIX="  * "
-readonly OLE_HEADER_CT_JSON="Content-Type: application/json"
-export OLE_EDITION OLE_LINE_PREFIX OLE_HEADER_CT_JSON
+readonly EDITION="$DEFAULT_EDITION"
 
 
 #################################################################
@@ -45,21 +38,21 @@ current_dir=$(basename "$current_path")
 import_start_dir=.
 
 # Import started from version/edition directory?
-if [[ "$current_dir" == "$OLE_EDITION" ]]; then
+if [[ "$current_dir" == "$EDITION" ]]; then
   import_start_dir="../.."
 fi
 
 ## Data Directory availability
 if [[ ! -d "$import_start_dir/onecx-data" ]]; then
-  printf '  %b\n' "${YELLOW}Warning: $$import_start_dir/onecx-data not found${NC}"
+  printf '  %b\n' "${YELLOW}Warning: $import_start_dir/onecx-data not found${NC}"
   exit 0
 fi
 
 ## File availability
-ENV_FILE="$import_start_dir/versions/${OLE_EDITION}/.env"
+ENV_FILE="$import_start_dir/versions/${EDITION}/.env"
 if [[ ! -f "$ENV_FILE" ]]; then
-  printf '  %b\n' "${YELLOW}Warning: $ENV_FILE not found${NC}"
-  exit 0
+  printf '  %b\n' "${RED}Error: $ENV_FILE not found${NC}"
+  exit 1
 fi
 
 
@@ -129,7 +122,7 @@ esac
 #################################################################
 #################################################################
 ## Display startup summary
-printf '  %b\n' "edition: ${GREEN}${OLE_EDITION}${NC}, tenant: ${GREEN}${1:-}${NC}, type: ${GREEN}${IMPORT_TYPE}${NC}, user: ${GREEN}${KC_USER}${NC}, secure authentication: ${GREEN}${security_auth_used}${NC}"
+printf '  %b\n' "edition: ${GREEN}${EDITION}${NC}, tenant: ${GREEN}${1:-}${NC}, type: ${GREEN}${IMPORT_TYPE}${NC}, user: ${GREEN}${KC_USER}${NC}, secure authentication: ${GREEN}${security_auth_used}${NC}"
 
 ## jq available?
 command -v jq >/dev/null 2>&1 || \

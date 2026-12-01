@@ -1,8 +1,15 @@
 ########################################
-############## GENERAL #################
+#######   MAIN DOCKER COMPOSE   ########
 ########################################
-# IMPORTANT: use the same project name as the subsequent compose files using same network/volumes
+
+# IMPORTANT:
+#   Use the same project name here as in the subsequent Compose files
+#   that utilize the same network or volumes.
 name: onecx-local-env
 
 include:
   - ./versions/v2/compose.yaml
+
+# HINT:
+#   Docker merges this file with the compose.override.yaml file if it exists
+#   in the same directory.

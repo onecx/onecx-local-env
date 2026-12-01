@@ -1,0 +1,21 @@
+####################################################
+# Integrate a local running Microfrontend into OneCX
+####################################################
+# Microfrontend: "{{MFE_NAME}}"
+# Variant without path stripping: the path is forwarded unchanged to the application
+http:
+  routers:
+    local_{{MFE_NAME}}:
+      # MFE_PATH => MFE Module.remoteBaseUrl in product store
+      rule: "Host(`onecx.localhost`) && PathPrefix(`{{MFE_PATH}}`)"
+      service: local_{{MFE_NAME}}
+      # higher prio than calculated based on rule length (traefik standard)
+      priority: 323
+      entryPoints:
+        - web
+
+  services:
+    local_{{MFE_NAME}}:
+      loadBalancer:
+        servers:
+        - url: "http://onecx.localhost:{{MFE_PORT}}/"   # Project started outside Docker with this port

@@ -1,0 +1,19 @@
+########################################
+#######   LOCAL DOCKER COMPOSE   #######
+########################################
+
+# Docker merges this override with the base compose file (compose.yaml)
+# so that only the local image overrides need to be specified here.
+
+# ACTIVATE:
+#   Copy the compose.override.ex.yaml file to compose.override.yaml
+#   AND make necessary local modifications in the compose.override.yaml file.
+
+services:
+  # Examples, to be customized
+  # Use the service names defined in versions/v2/compose.yaml
+
+  onecx-theme-bff:
+    image: onecx-theme-bff:latest
+  onecx-theme-svc:
+    image: onecx-theme-svc:latest

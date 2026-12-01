@@ -5,7 +5,7 @@ endif::[]
 
 = Integrate Docker Images
 
-If you need to extend this environment with your own containers or import additional data, please taken the following guidelines into account.
+If you need to extend this environment with your own containers or import additional data, please take the following guidelines into account.
 
 The following sections describe the necessary steps to integrate your own Docker images into the OneCX Local Environment. We will use a simple *Hello World* application as an example, consisting of a backend service, a backend-for-frontend (BFF) and a UI component.
 
@@ -107,7 +107,7 @@ If so then this file must be specified when starting the OneCX Local Environment
 
 == Start Services
 
-The relationship of the *Hello World* services to each other is defined wih the "depends on" settings in the Docker Compose file. Therefore, it is sufficient to start only the UI service, which will automatically start the backend services as well.
+The relationship of the *Hello World* services to each other is defined with the "depends on" settings in the Docker Compose file. Therefore, it is sufficient to start only the UI service, which will automatically start the backend services as well.
 
 .Start *Hello World* Services
 [source, bash]

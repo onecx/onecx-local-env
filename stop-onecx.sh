@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Stopping OneCX Local Environment with options
+# Stopping the OneCX Local Environment with options
 #
 # For macOS Bash compatibility:
 #   * Use printf instead of echo -e
@@ -8,13 +8,10 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/constants.sh"
 
-printf '%b\n' "${CYAN}Stopping OneCX Local Environment${NC}"
+printf '%b\n' "${CYAN}Stopping ${ENV_NAME_LONG}${NC}"
 
 #################################################################
 ## Script directory detection, change to it to ensure relative path works
@@ -29,12 +26,12 @@ usage () {
   printf '  %b\n' \
   "Usage: $0  [-ch] [-e <edition>] [-p <profile>]
     -c  Cleanup, remove volumes
-    -e  Edition, one of [ 'v1', 'v2'], default: 'v2'
+    -e  Edition, one of [ 'v1', 'v2' ], default: '$DEFAULT_EDITION'
     -h  Display this help and exit
-    -p  Profile, one of [ 'all', 'base', 'ht' ], default: 'base'
+    -p  Profile, one of [ 'all', 'base', 'ht' ], default: '$DEFAULT_PROFILE'
   Examples:
-    $0              => Standard OneCX setup is stopped, existing data remains
-    $0  -p all -c   => Complete OneCX setup is stopped and all data are removed
+    $0              => Standard $PROJECT_NAME setup is stopped, existing data remains
+    $0  -p all -c   => Complete $PROJECT_NAME setup is stopped and all data are removed
   "
   exit "$exit_code"
 }
@@ -52,10 +49,10 @@ count_lines () {
 
 #################################################################
 ## Defaults
-OLE_DOCKER_COMPOSE_PROJECT="onecx-local-env"
+OLE_DOCKER_COMPOSE_PROJECT="$REPO_NAME"
 CLEANUP=false
-EDITION=v2
-PROFILE=base
+EDITION="$DEFAULT_EDITION"
+PROFILE="$DEFAULT_PROFILE"
 
 
 #################################################################
@@ -116,8 +113,14 @@ fi
 
 ## File availability
 if [[ ! -f "versions/$EDITION/compose.yaml" ]]; then
-  printf '  %b\n' "${YELLOW}No compose.yaml found for edition $EDITION${NC}"
-  exit 0
+  printf '  %b\n' "${RED}No compose.yaml found for edition $EDITION${NC}"
+  exit 1
+fi
+
+# Local settings like images, see compose.override.yaml
+COMPOSE_FILES=(-f "versions/$EDITION/compose.yaml")
+if [[ -f "compose.override.yaml" ]]; then
+  COMPOSE_FILES+=(-f "compose.override.yaml")
 fi
 
 
@@ -128,24 +131,24 @@ printf '  %b\n' "edition: ${GREEN}$EDITION${NC}, profile: ${GREEN}$PROFILE${NC},
 
 #################################################################
 ## Check and Downing the profile
-number_of_services=$(count_lines "$(docker compose -f "versions/$EDITION/compose.yaml" ps)")
+number_of_services=$(count_lines "$(docker compose "${COMPOSE_FILES[@]}" ps)")
 ((number_of_services--)) || true  # Decrement in place
 if [[ $number_of_services -eq 0 ]]; then
-  printf '  %b\n' "${CYAN}No running OneCX services${NC}"
+  printf '  %b\n' "${CYAN}No running $PROJECT_NAME services${NC}"
 else
-  printf '  %b\n' "${GREEN}$number_of_services ${CYAN}OneCX services running in total${NC}"
-  docker compose -f "versions/$EDITION/compose.yaml" --profile "$PROFILE" down || true
+  printf '  %b\n' "${GREEN}$number_of_services ${CYAN}$PROJECT_NAME services running in total${NC}"
+  docker compose "${COMPOSE_FILES[@]}" --profile "$PROFILE" down || true
   ## Check project after downing: remaining services?
-  number_of_services=$(count_lines "$(docker compose -f "versions/$EDITION/compose.yaml" ps)")
+  number_of_services=$(count_lines "$(docker compose "${COMPOSE_FILES[@]}" ps)")
   ((number_of_services--)) || true  # Decrement in place
   if [[ "$number_of_services" -eq 0 ]]; then
-    printf '  %b\n' "${GREEN}OneCX stopped successfully${NC}"
+    printf '  %b\n' "${GREEN}$ENV_NAME_LONG stopped successfully${NC}"
   else
     cannot_remove_text=""
     if [[ "$CLEANUP" == "true" ]]; then
-      cannot_remove_text=" ...cannot remove OneCX volumes and network - use 'all' profile to remove all services"
+      cannot_remove_text=" ...cannot remove $PROJECT_NAME volumes and network - use 'all' profile to remove all services"
     fi
-    printf '  %b\n' "${YELLOW}Remaining running services: $number_of_services${NC}$cannot_remove_text"
+    printf '  %b\n' "${YELLOW}Remaining running $PROJECT_NAME services: $number_of_services${NC}$cannot_remove_text"
     if [[ -f "./list-containers.sh" ]]; then
       ./list-containers.sh -n onecx
     fi
@@ -154,24 +157,24 @@ fi
 
 
 #################################################################
-## Cleanup volumes of project 'onecx-local-env'?
+## Cleanup volumes of the project?
 if [[ "$number_of_services" -eq 0 && "$CLEANUP" == "true" ]]; then
   number_of_volumes=$(count_lines "$(docker volume ls --filter "label=${OLE_DOCKER_COMPOSE_PROJECT}.volume")")
   ((number_of_volumes--)) || true  # Decrement in place
   if [[ "$number_of_volumes" -eq 0 ]]; then
-    printf '  %b\n' "${CYAN}No OneCX volumes exist${NC}"
+    printf '  %b\n' "${CYAN}No $PROJECT_NAME volumes exist${NC}"
   else
-    printf '  %b\n' "${CYAN}Remove OneCX volumes and orphans${NC}"
-    docker compose -f "versions/$EDITION/compose.yaml" down --volumes --remove-orphans 2> /dev/null || true
+    printf '  %b\n' "${CYAN}Remove $PROJECT_NAME volumes and orphans${NC}"
+    docker compose "${COMPOSE_FILES[@]}" down --volumes --remove-orphans 2> /dev/null || true
     docker volume rm -f "${OLE_DOCKER_COMPOSE_PROJECT}_postgres" 2> /dev/null || true
     docker volume rm -f "${OLE_DOCKER_COMPOSE_PROJECT}_pgadmin"  2> /dev/null || true
     docker volume rm -f "${OLE_DOCKER_COMPOSE_PROJECT}_traefik"  2> /dev/null || true
     docker volume rm -f "${OLE_DOCKER_COMPOSE_PROJECT}_n8n"  2> /dev/null || true
-  fi
-  number_of_volumes=$(count_lines "$(docker volume ls --filter "label=${OLE_DOCKER_COMPOSE_PROJECT}.volume")")
-  ((number_of_volumes--)) || true  # Decrement in place
-  if [[ "$number_of_volumes" -eq 0 ]]; then
-    printf '  %b\n' "${GREEN}OneCX volumes removed${NC}"
+    number_of_volumes=$(count_lines "$(docker volume ls --filter "label=${OLE_DOCKER_COMPOSE_PROJECT}.volume")")
+    ((number_of_volumes--)) || true  # Decrement in place
+    if [[ "$number_of_volumes" -eq 0 ]]; then
+      printf '  %b\n' "${GREEN}$PROJECT_NAME volumes removed${NC}"
+    fi
   fi
 fi
 

@@ -107,7 +107,7 @@ sudo apt upgrade -y
 * Check profiles in wsl settings
 ** Create specific profile for the new distribution
 ** Define/Change default profile
-* Go to terminal instance and install teh following tools:
+* Go to terminal instance and install the following tools:
 
 ### Git
 [source,bash]

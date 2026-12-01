@@ -3,6 +3,17 @@
 # local microfrontend integrations
 init-data/traefik/active/*
 
+# local compose override file
+# This file exists only in case of using local settings like images.
+**/compose.override.yaml
+
+# additional shell scripts
+start-docker.sh
+
+# temporary products
+**/*bookstore*
+**/*hello-world*
+
 # misc
 .vscode
 *.log

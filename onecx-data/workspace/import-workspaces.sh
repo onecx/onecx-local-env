@@ -8,16 +8,15 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=../../constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../constants.sh"
 
 
 #################################################################
 # files which have tenant as prefix
-tenant_files=$(ls "${1}"_*.json | grep -v menu 2>/dev/null) || true
+tenant_files=$(for f in "${1}"_*.json; do
+  if [[ -e "$f" && "$f" != *menu* ]]; then printf '%s\n' "$f"; fi
+done)
 SKIP_MSG=""
 if [[ -z "$tenant_files" ]]; then
   SKIP_MSG=" ==>${RED} skipping${NC}: no tenant files found for workspace import"
@@ -35,11 +34,11 @@ do
   workspace=$(printf '%s' "$filename" | cut -d '_' -f 2)
   
   url="http://onecx-workspace-svc/exim/v1/workspace/operator"
-  params="--write-out %{http_code} --silent --output /dev/null -X POST"
+  params=(--write-out '%{http_code}' --silent --output /dev/null -X POST)
   if [[ "$OLE_SECURITY_AUTH_ENABLED" == "true" ]]; then
-    status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "@$entry" "$url")
+    status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "@$entry" "$url")
   else
-    status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -d "@$entry" "$url")
+    status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -d "@$entry" "$url")
   fi
 
   if [[ "$status_code" =~ (200|201)$  ]]; then

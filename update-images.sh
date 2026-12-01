@@ -8,13 +8,10 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/constants.sh"
 
-printf '%b\n' "${CYAN}Updating local Docker images${NC}"
+printf '%b\n' "${CYAN}Updating local Docker images for ${ENV_NAME_LONG}${NC}"
 
 #################################################################
 ## Script directory detection, change to it to ensure relative path works
@@ -34,7 +31,7 @@ usage () {
     -n  Name filter, update images which have <text> into image name
   Examples:
     $0  -a -n onecx -c  => Update all images, ignoring name filter, then remove all orphan images
-    $0  -n onecx        => Check and retrieve new images if "onecx" is included in the image name
+    $0  -n onecx        => Check and retrieve new images if 'onecx' is included in the image name
     $0  -n ui -c        => Update images and removing orphan images matching name filter
     $0  -c              => Remove orphaned images and images whose name contains <none>
   "
@@ -148,6 +145,7 @@ fi
 PULL_FAILURES=0
 if [[ "$CLEANUP_ONLY" == "false" ]]; then
   if [[ "$ALL_IMAGES" == "true" ]]; then
+    # shellcheck disable=SC2016
     printf '%s\n' "$IMAGES" | awk -F'\t' '$2 != "<none>" {print $1":"$2}' | \
       xargs -P 4 -I {} sh -c 'docker pull "$1" 2>/dev/null || printf "    * Failed: %s\n" "$1" >&2' _ {}
   else

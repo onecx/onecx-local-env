@@ -378,7 +378,7 @@
             {
               "productName": "onecx-workspace",
               "appId": "onecx-workspace-ui",
-              "name": "./OneCXCurrentWorkspaceLogoComponent"
+              "name": "./OneCXTopbarLogoComponent"
             },
             {
               "productName": "onecx-workspace",
