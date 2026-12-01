@@ -26,6 +26,20 @@ image::scripts/script_toggle-mfes.sh_list.png[width=550]
 image::scripts/script_toggle-mfes.sh_list-empty.png[]
 
 
+Known Microfrontends::
+Due to simplify the integration process, the script provides predefined ports of the OneCX Core microfrontends. This allows you to integrate these microfrontends without manually specifying the port each time. +
+The name of the microfrontend corresponds to the *app-name* used in the integration command. The used term is simplified for convenience.
+
+.Command to list known Microfrontends:
+[source,bash]
+----
+./toggle-mfes.sh  -p
+----
+
+.List all known Microfrontends and the predefined ports
+image::scripts/script_toggle-mfes.sh_products.png[]
+
+
 == Precondition
 Before a microfrontend can be successfully integrated into OneCX, it must be started. It is recommended to start the microfrontend in the following way. In the following examples, *6021* is used as the port where the microfrontend is running locally. Adjust the port as needed.
 
@@ -55,13 +69,14 @@ The *./toggle-mfes.sh* script does not check this!
 
 == Available Options
 The script accepts multiple options to customize its behavior; one of each is required. +
-*All options may only be used separately!*
+*All options may only be used separately, except -n, which may be combined with -a!*
 
 The options are:
 
 -a <app-name>[:<app-port>[:<app-path>]]::
 Integrate one or more local microfrontends (app-name). In addition to the microfrontend name, you can optionally specify a port (app-port) and path (app-path). The default port is *4200*. See example section below. +
-If the microfrontend is one of OneCX Core products and no port is specified then predefined ports are used.
+If the microfrontend is one of OneCX Core products and no port is specified then predefined ports are used (see option -p). +
+The same port or the same name cannot be integrated twice. Deintegrate the existing one first.
 
 -c:: Cleanup, remove all existing configurations
 
@@ -77,6 +92,10 @@ Deintegrate one or more local Microfrontends. See example section below.
 -h:: Display this help and exit
 
 -l::  List of currently integrated local microfrontends
+
+-n:: Prevent the path stripping in Traefik, e.g. for React apps. Only usable together with -a.
+
+-p:: Display the known products and their predefined ports.
 
 
 == Examples
@@ -165,6 +184,17 @@ image::scripts/script_toggle-mfes.sh_cleanup.png[]
 *Microfrontends integrated* using the methods described above *take priority* over those run via Docker Compose. If the microfrontends started with Docker Compose are needed again, the locally integrated microfrontends must first be deintegrated using the *-d* option.
 A failover mechanism is not implemented due to differing path reductions.
 ====
+
+
+=== List all known Microfrontends
+
+[source,bash]
+----
+./toggle-mfes.sh  -p
+----
+
+.List all known Microfrontends
+image::scripts/script_toggle-mfes.sh_products.png[]
 
 
 [#routing-and-prioritize]

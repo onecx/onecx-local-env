@@ -8,11 +8,8 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/constants.sh"
 
 printf '%b\n' "${CYAN}List local Docker images with tag, version and size${NC}"
 

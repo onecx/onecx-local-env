@@ -8,11 +8,8 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=../../constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../constants.sh"
 
 
 #################################################################
@@ -36,11 +33,11 @@ do
   appid=$(printf '%s' "$filename" | cut -d '_' -f 2)
 
   url="http://onecx-parameter-svc/operator/v1/parameters/$product/$appid"
-  params="--write-out %{http_code} --silent --output /dev/null -X PUT"
+  params=(--write-out '%{http_code}' --silent --output /dev/null -X PUT)
   if [[ "$OLE_SECURITY_AUTH_ENABLED" == "true" ]]; then
-    status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "@$entry" "$url")
+    status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "@$entry" "$url")
   else
-    status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -d "@$entry" "$url")
+    status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -d "@$entry" "$url")
   fi
 
   if [[ "$status_code" =~ (200|201|204)$  ]]; then

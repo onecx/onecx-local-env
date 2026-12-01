@@ -1,0 +1,15 @@
+{
+  "appVersion": "xxx",
+  "appName": "OneCX Workspace UI",
+  "description": "Display the logo of the current workspace in the top bar",
+  "contact": "onecx@1000kit.org",
+  "remoteBaseUrl": "/mfe/workspace/",
+  "remoteEntry": "/mfe/workspace/remoteEntry.js",
+  "exposedModule": "./OneCXTopbarLogoComponent",
+  "technology": "WEBCOMPONENTMODULE",
+  "remoteName": "onecx-workspace",
+  "tagName": "ocx-topbar-logo-component",
+  "type": "COMPONENT",
+  "deprecated": false,
+  "undeployed": false
+}

@@ -15,42 +15,6 @@
         "undeployed": false
       },
       {
-        "name": "onecx-shell-footer",
-        "description": "Footer area on the page e.g. logo, footer menu, version info etc.",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
-        "name": "onecx-shell-header-left",
-        "description": "Shell header left region",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
-        "name": "onecx-shell-header-right",
-        "description": "Shell header right region e.g. horizontal menu, top bar",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
-        "name": "onecx-shell-horizontal-menu",
-        "description": "Shell horizontal menu within shell header right",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
-        "name": "onecx-shell-sub-header",
-        "description": "Shell sub header region e.g. banner bar",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
-        "name": "onecx-shell-vertical-menu",
-        "description": "Shell vertical menu",
-        "deprecated": true,
-        "undeployed": false
-      },
-      {
         "name": "onecx-shell-header.start",
         "description": "Start region of the shell header (e.g. logo)",
         "deprecated": false,

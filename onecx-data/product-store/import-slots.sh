@@ -7,11 +7,8 @@
 #
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=../../constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../constants.sh"
 
 get_app_count() {
   node -e "const arr = require('$1');  console.log(arr.length)"
@@ -67,13 +64,13 @@ do
       app_item_name=$(get_app_item_name "$entry" "$i" "$j") 
 
       url="http://onecx-product-store-svc/operator/slot/v1/$product/$app_id"
-      params="--write-out %{http_code} --silent --output /dev/null -X PUT"
+      params=(--write-out '%{http_code}' --silent --output /dev/null -X PUT)
 
       status_code=200
       if [[ "$OLE_SECURITY_AUTH_ENABLED" == "true" ]]; then
-        status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "${app_item}" "$url")
+        status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -H "$OLE_HEADER_AUTH_TOKEN" -H "$OLE_HEADER_APM_TOKEN" -d "${app_item}" "$url")
       else
-        status_code=$(curl $params -H "$OLE_HEADER_CT_JSON" -d "${app_item}" "$url")
+        status_code=$(curl "${params[@]}" -H "$OLE_HEADER_CT_JSON" -d "${app_item}" "$url")
       fi
     
       if [[ "$status_code" =~ (200|201)$  ]]; then

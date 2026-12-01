@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Starting OneCX Local Environment with options
+# Starting the OneCX Local Environment with options
 #
 # For macOS Bash compatibility:
 #   * Use printf instead of echo -e
@@ -8,13 +8,10 @@
 
 set -euo pipefail
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly CYAN='\033[0;36m'
-readonly YELLOW='\033[0;33m'
-readonly NC='\033[0m' # No Color
+# shellcheck source=constants.sh
+source "$(dirname "${BASH_SOURCE[0]}")/constants.sh"
 
-printf '%b\n' "${CYAN}Starting OneCX Local Environment${NC}"
+printf '%b\n' "${CYAN}Starting ${ENV_NAME_LONG}${NC}"
 
 #################################################################
 ## Script directory detection, change to it to ensure relative path works
@@ -28,16 +25,16 @@ usage () {
   local exit_code=${1:-0}
   printf '  %b\n' \
   "Usage: $0  [-hsx] [-e <edition>] [-p <profile>]
-    -e  Edition, one of [ 'v1', 'v2'], default: 'v2'
+    -e  Edition, one of [ 'v1', 'v2' ], default: '$DEFAULT_EDITION'
     -h  Display this help and exit
-    -p  Profile, one of [ 'all', 'base' ], default: 'base'
+    -p  Profile, one of [ 'all', 'base', 'ht' ], default: '$DEFAULT_PROFILE'
     -s  Secure authentication enabled, default: not enabled
     -x  Skip imports
   Examples:
-    $0              => Standard OneCX setup is started and initialized
-    $0  -s          => Standard OneCX setup is started with security
-    $0  -p all      => Complete OneCX setup is started and initialized
-    $0  -p all -x   => Complete OneCX setup is started only (no imports)
+    $0              => Standard $PROJECT_NAME setup is started and initialized
+    $0  -s          => Standard $PROJECT_NAME setup is started with security
+    $0  -p all      => Complete $PROJECT_NAME setup is started and initialized
+    $0  -p all -x   => Complete $PROJECT_NAME setup is started without data imports
   "
   exit "$exit_code"
 }
@@ -53,9 +50,9 @@ enable_security () {
 #################################################################
 ## Defaults
 IMPORT=yes
-EDITION=v2
-PROFILE=base
-IMPORT_DATA_TYPE=base
+EDITION="$DEFAULT_EDITION"
+PROFILE="$DEFAULT_PROFILE"
+IMPORT_DATA_TYPE="$DEFAULT_PROFILE"
 SECURITY=false
 SECURITY_AUTH_USED=no
 SECURITY_TENANT_ID_ENABLED=false
@@ -122,12 +119,18 @@ fi
 ## File availability
 ENV_FILE="versions/$EDITION/.env"
 if [[ ! -f "$ENV_FILE" ]]; then
-  printf '  %b\n' "${YELLOW}Warning: $ENV_FILE not found${NC}"
-  exit 0
+  printf '  %b\n' "${RED}Error: $ENV_FILE not found${NC}"
+  exit 1
 fi
 if [[ ! -f "versions/$EDITION/compose.yaml" ]]; then
-  printf '  %b\n' "${YELLOW}No compose.yaml found for edition $EDITION${NC}"
-  exit 0
+  printf '  %b\n' "${RED}No compose.yaml found for edition $EDITION${NC}"
+  exit 1
+fi
+
+# Local settings like images, see compose.override.yaml
+COMPOSE_FILES=(-f "versions/$EDITION/compose.yaml")
+if [[ -f "compose.override.yaml" ]]; then
+  COMPOSE_FILES+=(-f "compose.override.yaml")
 fi
 
 
@@ -153,7 +156,7 @@ printf '  %b\n' "edition: ${GREEN}$EDITION${NC}, profile: ${GREEN}$PROFILE${NC},
 
 # Using 'docker compose' (v2). If using older docker, change to 'docker-compose'
 if ! ONECX_SECURITY_AUTH_ENABLED=${SECURITY} ONECX_RS_CONTEXT_TENANT_ID_ENABLED=${SECURITY_TENANT_ID_ENABLED} \
-    docker compose -f "versions/$EDITION/compose.yaml" --profile "$PROFILE" up -d; then
+    docker compose "${COMPOSE_FILES[@]}" --profile "$PROFILE" up -d; then
   printf '  %b\n' "${RED}Failed to start all Docker compose services${NC}"
   exit 1
 fi
@@ -173,7 +176,6 @@ fi
 if [[ "$shell_is_healthy" == "healthy" && "$IMPORT" == "yes" ]]; then
   # Ensure script is executable
   if [[ -f "./import-onecx.sh" ]]; then
-    chmod +x ./import-onecx.sh
     if ! ./import-onecx.sh -d "$IMPORT_DATA_TYPE"; then
       printf '  %b\n' "${YELLOW}Warning: Import failed${NC}"
     fi
@@ -186,11 +188,11 @@ fi
 
 #################################################################
 ## remove profile helper service, ignoring any error message
-docker compose -f "versions/$EDITION/compose.yaml" down waiting-on-profile-"$PROFILE" > /dev/null 2>&1 || true
+docker compose "${COMPOSE_FILES[@]}" down waiting-on-profile-"$PROFILE" > /dev/null 2>&1 || true
 
 
 #################################################################
 ## End of starting
-printf '  %b\n' "To use OneCX, navigate to http://onecx.localhost/onecx-shell/admin/"
+printf '  %b\n' "To use $PROJECT_NAME, navigate to http://onecx.localhost/onecx-shell/admin/"
 
 printf '\n'

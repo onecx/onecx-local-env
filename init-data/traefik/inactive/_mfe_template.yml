@@ -5,7 +5,7 @@
 http:
   routers:
     local_{{MFE_NAME}}:
-      # path prefix as used for MFE registration in product store
+      # MFE_PATH => MFE Module.remoteBaseUrl in product store
       rule: "Host(`onecx.localhost`) && PathPrefix(`{{MFE_PATH}}`)"
       service: local_{{MFE_NAME}}
       # higher prio than calculated based on rule length (traefik standard)
@@ -15,7 +15,7 @@ http:
       middlewares:
         - strip_{{MFE_NAME}}
 
-  # Remove the used mfe path so that it maps directly to localhost:port
+  # Remove the mfe path so that it maps directly to localhost:port
   middlewares:
     strip_{{MFE_NAME}}:
       stripPrefix:
@@ -26,4 +26,4 @@ http:
     local_{{MFE_NAME}}:
       loadBalancer:
         servers:
-        - url: "http://onecx.localhost:{{MFE_PORT}}/"   # Angular project started outside Docker with this port
+        - url: "http://onecx.localhost:{{MFE_PORT}}/"   # Project started outside Docker with this port
