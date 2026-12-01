@@ -186,14 +186,14 @@ A failover mechanism is not implemented due to differing path reductions.
 ====
 
 
-=== List all known Products
+=== List all known Microfrontends
 
 [source,bash]
 ----
 ./toggle-mfes.sh  -p
 ----
 
-.List all known Products
+.List all known Microfrontends
 image::scripts/script_toggle-mfes.sh_products.png[]
 
 
