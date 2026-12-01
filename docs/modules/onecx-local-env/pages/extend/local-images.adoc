@@ -70,6 +70,10 @@ image::extend/role-creation_hello-world.png[]
 
 == Prepare Docker Compose File
 
+=== Using a Custom Docker Compose File
+
+This is the recommended approach for using a custom Docker Compose file alongside the OneCX Local Environment.
+
 * Create the file (e.g. `hello-world.compose.yaml`), define your services with image references and tags, environment variables and health checks. +
 * Ensure that your file uses the same Compose project name as defined in the OneCX environment file to maintain network and volume consistency.
 +
@@ -96,6 +100,23 @@ include:
 ====
 include::./_onecx-hello-world.adoc[]
 ====
+
+
+=== Use the Docker override file
+
+This is the recommended approach for customizing the existing OneCX services.
+
+When using a Docker override file, you can define additional services or override existing service definitions from the base Compose file. This allows you to customize the environment without modifying the original Compose file.
+
+.Steps:
+. Copy `compose.override.ex.yaml` to `compose.override.yaml`. +
+  Executed in root directory of the OneCX Local Environment.
+
+. Set the `image` of the required services in `compose.override.yaml`. +
+  Add more customization as needed for the services you want to override.
+
+`compose.override.yaml` is ignored by git, so the local settings are never committed.
+`start-onecx.sh` and `stop-onecx.sh` apply it automatically if the file exists.
 
 
 == Prepare Environment Settings
